@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Оценка качества обучения в колледже ДСК"><title>ДСК ОПРОС</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#14215a;background:#f2f5ff;--ink:#131f63;--blue:#2029b0;--line:#dce1f6}
+*{box-sizing:border-box}body{margin:0}button,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #287bd3;outline-offset:4px}[hidden]{display:none!important}
+.wrap{width:min(1120px,calc(100% - 36px));margin-inline:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}.bar{min-height:77px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:-.035em;color:var(--ink);text-decoration:none}.brand img{width:44px;height:44px;border-radius:50%}.bar small{font-size:.875rem;color:#495483}
+.hero{isolation:isolate;position:relative;overflow:hidden;display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:28px;background:linear-gradient(125deg,#151b69,#2026ad 66%,#3038c5);color:white;border-radius:30px;padding:clamp(26px,5.4vw,62px);margin-top:32px;min-height:350px;box-shadow:0 20px 46px #232b8a21}
+.hero::before{content:'';position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 86% 60%,#6abdf861,transparent 58%),linear-gradient(115deg,transparent 63%,#ecf2ff13 63% 64%,transparent 64% 68%,#ecf2ff0f 68% 69%,transparent 69%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:0;inset-inline:0;height:5px;background:linear-gradient(90deg,#35ad45 0 34%,#f8dc65 34% 68%,#f4384f 68%)}
+.hero-copy{animation:appear .56s ease-out both}.eyebrow{color:#fff1a3;font-weight:750;font-size:.925rem}.hero h1{font-size:clamp(2.6rem,6.8vw,5.3rem);line-height:1.02;margin:14px 0 19px;letter-spacing:-.065em}.hero p{max-width:29rem;color:#f0f3ff;margin:0;font-size:1.12rem}
+.emblem{width:min(100%,274px);aspect-ratio:1;display:grid;place-items:center;justify-self:center;position:relative;isolation:isolate;animation:appear .72s .1s ease-out both}.emblem::before,.emblem::after{content:'';position:absolute;inset:0;border:1px solid #d5e8ff68;border-radius:50%;z-index:-1}.emblem::after{inset:7%;border-color:#f8df776a;animation:halo 3s ease-in-out 2}.emblem img{display:block;width:76%;height:auto;aspect-ratio:1;object-fit:contain;background:white;border-radius:50%;border:5px solid white;box-shadow:0 14px 42px #1217498c}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0 16px}.card,.sheet{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(21px,3.8vw,34px)}.card{display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 7px 22px #2029650b;animation:appear .5s .13s ease-out both;transition:box-shadow .2s,border-color .2s}.card:nth-child(2){animation-delay:.21s}.card:hover{box-shadow:0 12px 30px #20296520;border-color:#a5afec}
+.icon{display:grid;place-items:center;width:52px;height:52px;background:#e6f4e4;border-radius:15px;color:#226c33}.card:nth-child(2) .icon{background:#fff3cb;color:#674b0d}.icon svg{width:26px;height:26px}h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.16;margin:16px 0 8px;letter-spacing:-.035em}.card p,.muted,.note,footer{color:#495483}.card p{margin:0 0 22px}
+.primary,.secondary{padding:10px 17px;border-radius:11px;border:1px solid var(--blue);font-weight:750;transition:background .18s,transform .18s}.primary{color:white;background:var(--blue)}.primary:hover:not(:disabled){background:#171d81;transform:translateY(-2px)}.secondary{color:var(--blue);background:#fff}.secondary:hover:not(:disabled){background:#eef1ff}.card button{margin-top:auto}.note{padding:0 5px}#availability:empty{display:none}footer{margin-top:32px;padding:18px 0 24px;border-top:1px solid var(--line);font-size:.9rem}
+.sheet{max-width:760px;margin:32px auto;box-shadow:0 14px 40px #20296511;animation:appear .32s ease-out both}.step{color:var(--blue);font-weight:750;display:flex;justify-content:space-between;gap:10px;margin-top:22px}progress{width:100%;height:12px;accent-color:var(--blue)}
+fieldset{border:0;padding:0;margin:20px 0;min-width:0}legend{font-weight:750;font-size:1.12rem;margin-bottom:12px}.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opt{padding:9px 10px;border:1px solid var(--line);border-radius:10px;display:flex;gap:8px;align-items:center;cursor:pointer;transition:background .15s,border-color .15s}.opt:hover{background:#f4f6ff}.opt:has(input:checked){background:#e8ecff;border-color:#4b55c7}input{accent-color:var(--blue);flex:none}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}textarea{width:100%;border:1px solid #828ebc;border-radius:10px;padding:12px;resize:vertical;min-height:110px}.error{color:#a62339;font-weight:650}.success{background:#e8f7e7;padding:15px;border-radius:10px}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes halo{50%{transform:scale(1.12);opacity:.5}}
+@media(max-width:680px){.hero{grid-template-columns:1fr;min-height:0;gap:20px}.emblem{grid-row:1;width:min(42vw,156px);justify-self:start;margin-left:-6px}.hero h1{margin-top:8px}.roles,.opts{grid-template-columns:1fr}.bar small{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.college-info{display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(20px,4vw,48px);background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(21px,3.8vw,34px);margin-top:24px}.college-intro h2{margin-top:0}.college-intro p,.college-details dd{color:#495483}.college-info a{color:var(--blue);text-underline-offset:.18em;overflow-wrap:anywhere}.source-link{display:inline-block;font-weight:700}.college-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0}.college-details dt{font-weight:750;margin-bottom:3px}.college-details dd{margin:0}@media(max-width:850px){.college-info{grid-template-columns:1fr}}@media(max-width:490px){.college-details{grid-template-columns:1fr}}
+</style></head>
+<body><header><div class="wrap bar"><a class="brand" href="/"><img src="logo.jpg" alt="" width="44" height="44"><span>ДСК ОПРОС</span></a><small>Колледж ДСК</small></div></header>
+<main class="wrap"><div id="home">
+<section class="hero"><div class="hero-copy"><div class="eyebrow">Внутренняя оценка качества образования</div><h1>ДСК ОПРОС</h1><p>Оцените занятия, практику и условия в колледже. Выберите анкету, которая подходит вам.</p></div><div class="emblem"><img src="logo.jpg" alt="Эмблема Дорожно-строительного колледжа" width="150" height="150"></div></section>
+<div class="roles"><section class="card"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m2 9 10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5m4-2v7"/></svg></span><h2>Студентам</h2><p>Условия обучения, содержание дисциплин, организация занятий и качество практики.</p><button class="primary" data-role="students">Начать анкету студента</button></section>
+<section class="card"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-5 0h10M7 12l3-3 3 2 4-4"/></svg></span><h2>Преподавателям</h2><p>Условия работы, учебная нагрузка, методическая поддержка и организация практики.</p><button class="primary" data-role="teachers">Начать анкету преподавателя</button></section></div>
+<p class="note">В каждой анкете 15 вопросов и поле для пожеланий. Указывать имя и контакты не нужно.</p><p id="availability" class="note" role="status"></p>
+<section class="college-info" aria-labelledby="college-title">
+  <div class="college-intro">
+    <h2 id="college-title">О колледже</h2>
+    <p>Дорожно-строительный колледж — государственное профессиональное образовательное учреждение Республики Дагестан. Сокращённое название — ГБПОУ РД «ДСК».</p>
+    <a class="source-link" href="https://rd-dsk.profiedu.ru/sveden/common">Основные сведения на официальном сайте</a>
+  </div>
+  <dl class="college-details">
+    <div><dt>Адрес</dt><dd>Республика Дагестан, г. Хасавюрт, ул. Экскаваторная, 2А</dd></div>
+    <div><dt>Контакты</dt><dd><a href="tel:+78722599053">+7 (8722) 59-90-53</a><br><a href="mailto:gbpou_dorozhstroi@e-dag.ru">gbpou_dorozhstroi@e-dag.ru</a></dd></div>
+    <div><dt>Режим работы</dt><dd>Пн–пт 08:00–15:30, сб 08:00–13:00<br>Перерыв 12:15–12:45</dd></div>
+    <div><dt>Дата основания</dt><dd><time datetime="1953-10-02">2 октября 1953 года</time></dd></div>
+  </dl>
+</section>
+</div>
+<section id="survey" class="sheet" hidden><button type="button" class="secondary" id="homeButton">К выбору анкеты</button><div class="step"><span id="roleLabel"></span><span id="counter"></span></div><progress id="progress" max="16" value="0" aria-label="Ход заполнения"></progress><h2 id="sectionTitle" tabindex="-1"></h2>
+<form id="surveyForm"><div id="question"></div><p id="error" class="error" role="alert" hidden></p><div class="actions"><button type="button" class="secondary" id="prev">Назад</button><button type="submit" class="primary" id="next">Далее</button></div></form></section>
+<section id="done" class="sheet" hidden><h2 tabindex="-1">Спасибо за участие!</h2><p class="success">Ваши ответы сохранены на Яндекс Диске колледжа.</p><button type="button" class="secondary" id="doneButton">На главную</button></section>
+</main><footer class="wrap">Колледж ДСК · Оценка качества образования</footer>
+<script>
+const questions = {"students":[["Условия обучения","Насколько вы довольны состоянием учебных кабинетов и лабораторий?","Хватает ли оборудования и материалов для практических занятий?","Насколько доступны учебники и электронные ресурсы?","Устраивают ли вас условия для самостоятельной работы в колледже?"],["Содержание и организация","Насколько понятно, чему вы должны научиться по своей специальности?","Насколько дисциплины и модули полезны для будущей работы?","Удобно ли составлено расписание занятий?","Насколько равномерно распределена учебная нагрузка?","Своевременно ли вы узнаёте об изменениях в расписании и требованиях?"],["Качество занятий и практики","Насколько понятно преподаватели объясняют материал?","Насколько вам понятны критерии оценивания?","Помогает ли обратная связь улучшать результаты?","Насколько хорошо организована учебная практика?","Насколько задания на производственной практике связаны с вашей специальностью?","Насколько вы довольны качеством обучения в колледже в целом?"]],"teachers":[["Условия работы","Насколько вас устраивает состояние учебных кабинетов и лабораторий?","Достаточно ли оборудования для выполнения образовательной программы?","Насколько доступны учебные и методические материалы?","Насколько удобно пользоваться цифровыми сервисами колледжа?"],["Организация обучения","Насколько удобно составлено расписание занятий?","Насколько равномерно распределена ваша учебная нагрузка?","Насколько своевременно вы получаете информацию об изменениях?","Насколько удобно планировать работу по дисциплинам и модулям?","Насколько слаженно преподаватели взаимодействуют при реализации программы?"],["Поддержка и практика","Насколько доступна методическая помощь при подготовке занятий?","Насколько вас устраивают возможности повышения квалификации?","Насколько понятен порядок оценки результатов обучения?","Насколько хорошо организована учебная практика?","Насколько хорошо колледж взаимодействует с организациями, где проходит производственная практика?","Насколько вы довольны условиями и организацией обучения в целом?"]]};
+const labels = ['Совсем не устраивает','Скорее не устраивает','Устраивает частично','Скорее устраивает','Полностью устраивает','Не могу оценить'];
+const get = id => document.getElementById(id);
+const drafts = {};
+let role, index, draft, pages;
+function home() {
+  get('survey').hidden = get('done').hidden = true;
+  get('home').hidden = false;
+  document.querySelector('[data-role="' + role + '"]')?.focus();
+}
+function render() {
+  const commentPage = index === pages.length;
+  get('counter').textContent = commentPage ? 'Последний шаг' : 'Вопрос ' + (index + 1) + ' из ' + pages.length;
+  get('progress').value = index;
+  get('sectionTitle').textContent = commentPage ? 'Что стоит улучшить?' : pages[index].section;
+  const container = get('question');
+  container.replaceChildren();
+  if (commentPage) {
+    const label = document.createElement('label');
+    label.htmlFor = 'comment';
+    label.textContent = 'Пожелания и предложения (необязательно)';
+    const hint = document.createElement('p');
+    hint.id = 'commentHint';
+    hint.className = 'muted';
+    hint.textContent = 'Пожалуйста, не указывайте имена, контакты и другие личные данные.';
+    const input = document.createElement('textarea');
+    input.id = 'comment'; input.maxLength = 1000; input.value = draft.comment;
+    input.setAttribute('aria-describedby', hint.id);
+    input.addEventListener('input', () => { draft.comment = input.value; });
+    container.append(label, hint, input);
+  } else {
+    const field = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    legend.textContent = pages[index].question;
+    const options = document.createElement('div');
+    options.className = 'opts';
+    labels.forEach((text, value) => {
+      const label = document.createElement('label');
+      label.className = 'opt';
+      const input = document.createElement('input');
+      input.type = 'radio'; input.name = 'rating'; input.value = value;
+      input.required = true; input.checked = draft.answers[index] === value;
+      input.addEventListener('change', () => { draft.answers[index] = value; });
+      label.append(input, document.createTextNode(text));
+      options.append(label);
+    });
+    field.append(legend, options);
+    container.append(field);
+  }
+  get('prev').hidden = !index;
+  get('error').hidden = true;
+  get('next').textContent = commentPage ? 'Отправить ответы' : 'Далее';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    container.animate([{opacity: 0, transform: 'translateY(7px)'}, {opacity: 1, transform: 'translateY(0)'}], {duration: 220, easing: 'ease-out'});
+  }
+  get('sectionTitle').focus();
+}
+document.querySelectorAll('[data-role]').forEach(button => button.addEventListener('click', () => {
+  role = button.dataset.role;
+  pages = questions[role].flatMap(([section, ...items]) => items.map(question => ({section, question})));
+  draft = drafts[role] ??= {answers: [], comment: '', id: crypto.randomUUID(), index: 0};
+  index = draft.index;
+  get('roleLabel').textContent = role === 'students' ? 'Анкета студента' : 'Анкета преподавателя';
+  get('home').hidden = true; get('survey').hidden = false;
+  render();
+}));
+get('homeButton').onclick = get('doneButton').onclick = home;
+get('prev').onclick = () => { draft.index = --index; render(); };
+get('surveyForm').onsubmit = async event => {
+  event.preventDefault();
+  if (index < pages.length) { draft.index = ++index; render(); return; }
+  const buttons = ['next', 'prev', 'homeButton'].map(get);
+  buttons.forEach(button => button.disabled = true);
+  const commentInput = get('comment');
+  commentInput.disabled = true;
+  get('error').hidden = true;
+  get('next').textContent = 'Сохраняем…';
+  let message = 'Не удалось сохранить ответы. Попробуйте отправить их ещё раз.';
+  try {
+    const res = await fetch('/api/responses', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({role,id:draft.id,answers:draft.answers,comment:draft.comment}),
+      signal: AbortSignal.timeout(25000)});
+    const result = await res.json();
+    if (result.code === 'not_configured') message = 'Хранилище колледжа пока не подключено. Ответы остались в открытой анкете.';
+    if (!res.ok || result.saved !== true) throw new Error();
+    delete drafts[role];
+    get('survey').hidden = true; get('done').hidden = false;
+    get('done').querySelector('h2').focus();
+  } catch {
+    get('error').textContent = message;
+    get('error').hidden = false;
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+    commentInput.disabled = false;
+    get('next').textContent = 'Отправить ответы';
+  }
+};
+fetch('/api/status').then(r => r.json()).then(({configured}) => {
+  if (!configured) get('availability').textContent = 'Отправка станет доступна после подключения Яндекс Диска колледжа.';
+}).catch(() => {});
+</script></body></html>
