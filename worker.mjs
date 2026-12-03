@@ -3,6 +3,12 @@ const labels = ['Совсем не устраивает','Скорее не ус
 const api = 'https://cloud-api.yandex.net/v1/disk/resources';
 const json = (body, status = 200) => Response.json(body, {status, headers:{'Cache-Control':'no-store'}});
 
+function readName(value) {
+  if (typeof value !== 'string' || value.length > 80) return null;
+  const name = value.trim().replace(/ +/g, ' ');
+  return /^\p{L}[\p{L}\p{M} .’'\-]*$/u.test(name) ? name : null;
+}
+
 async function readSubmission(request) {
   const reader = request.body?.getReader();
   if (!reader) return null;
@@ -20,11 +26,16 @@ async function readSubmission(request) {
     if (!data || !Object.hasOwn(questions, data.role) || typeof data.id !== 'string' ||
       !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(data.id) ||
       !Array.isArray(data.answers) || typeof data.comment !== 'string' || data.comment.length > 1000) return null;
+    const lastName = readName(data.participant?.lastName);
+    const firstName = readName(data.participant?.firstName);
+    const patronymic = readName(data.participant?.patronymic);
+    if (!lastName || !firstName || !patronymic) return null;
     const items = questions[data.role].flatMap(([section, ...titles]) => titles.map(question => ({section, question})));
     if (data.answers.length !== items.length ||
       !data.answers.every(value => Number.isInteger(value) && value >= 0 && value < labels.length)) return null;
     return {
       id: data.id, role: data.role, submittedAt: new Date().toISOString(),
+      participant: {lastName, firstName, patronymic},
       answers: items.map((item, index) => {
         const value = data.answers[index];
         return {...item, score: value === 5 ? null : value + 1, answer: labels[value]};
