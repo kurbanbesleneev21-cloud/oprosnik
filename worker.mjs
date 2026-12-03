@@ -2,11 +2,70 @@ const questions = {"students":[["Условия обучения","Наскол�
 const labels = ['Совсем не устраивает','Скорее не устраивает','Устраивает частично','Скорее устраивает','Полностью устраивает','Не могу оценить'];
 const api = 'https://cloud-api.yandex.net/v1/disk/resources';
 const json = (body, status = 200) => Response.json(body, {status, headers:{'Cache-Control':'no-store'}});
+const responseFile = /^(students|teachers)-(?:[a-f0-9-]{36}\.json|[0-9]{20}\.docx)$/;
+const testIds = new Set([
+  '2176761d-63f2-4399-ac01-00d3f05054e8',
+  '020bb65b-6896-48a8-9e16-7d76db7423ca',
+  'c04f52bf-ba9a-410a-89a6-eb3d49524dfc'
+]);
 
-function readName(value) {
-  if (typeof value !== 'string' || value.length > 80) return null;
-  const name = value.trim().replace(/ +/g, ' ');
-  return /^\p{L}[\p{L}\p{M} .’'\-]*$/u.test(name) ? name : null;
+function diskUrl(href) {
+  const url = new URL(href);
+  if (url.protocol !== 'https:' || !['yandex.net','yandex.ru'].some(domain =>
+    url.hostname === domain || url.hostname.endsWith('.' + domain))) throw new Error('Invalid Disk URL');
+  return url;
+}
+
+async function diskJson(endpoint, query, token, signal) {
+  const response = await fetch(api + endpoint + '?' + new URLSearchParams(query), {
+    headers:{Authorization:'OAuth ' + token}, signal, redirect:'error'
+  });
+  if (!response.ok) throw new Error('Disk API request failed');
+  return response.json();
+}
+
+async function matchesReportKey(request, key) {
+  const supplied = request.headers.get('Authorization') ?? '';
+  if (!supplied.startsWith('Bearer ') || supplied.length > 200) return false;
+  const encoder = new TextEncoder();
+  const digest = value => crypto.subtle.digest('SHA-256', encoder.encode(value));
+  const [a, b] = await Promise.all([digest(supplied.slice(7)), digest(key)]);
+  const expected = new Uint8Array(b);
+  let mismatch = 0;
+  new Uint8Array(a).forEach((value, index) => { mismatch |= value ^ expected[index]; });
+  return mismatch === 0;
+}
+
+async function report(request, token, key) {
+  if (!token || !key) return json({code:'not_configured'}, 503);
+  if (!await matchesReportKey(request, key)) return json({code:'unauthorized'}, 401);
+  const offset = Number(new URL(request.url).searchParams.get('offset') ?? '0');
+  if (!Number.isSafeInteger(offset) || offset < 0) return json({code:'invalid'}, 400);
+  const limit = 8;
+  const signal = AbortSignal.timeout(18000);
+  try {
+    const {_embedded: folder} = await diskJson('', {path:'app:/', sort:'name', limit, offset}, token, signal);
+    const files = folder.items.filter(file => file.type === 'file' && responseFile.test(file.name)
+      && ![...testIds].some(id => file.name.endsWith(id + '.json') || file.name.endsWith(surveyNumber(id) + '.docx')));
+    const entries = await Promise.all(files.map(async ({name}) => {
+      const {href} = await diskJson('/download', {path:'app:/' + name}, token, signal);
+      const response = await fetch(diskUrl(href), {signal, redirect:'error'});
+      if (!response.ok) throw new Error('Could not read survey response');
+      const record = name.endsWith('.docx') ? readSurveyDocument(await response.arrayBuffer()) : await response.json();
+      if (!record) return null;
+      const {id, role, submittedAt, answers, comment} = record;
+      if (!Object.hasOwn(questions, role) || !Array.isArray(answers) || !answers.length) return null;
+      return {role, submittedAt, number:typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id) ? surveyNumber(id) : null,
+        comment:typeof comment === 'string' ? comment : '', answers:answers.map(({question, score, answer}) => ({question, score, answer}))};
+    }));
+    return json({
+      entries:entries.filter(Boolean),
+      skipped:entries.filter(entry => !entry).length,
+      nextOffset:offset + folder.items.length < folder.total && folder.items.length ? offset + folder.items.length : null
+    });
+  } catch {
+    return json({code:'storage_unavailable'}, 502);
+  }
 }
 
 async function readSubmission(request) {
@@ -26,16 +85,11 @@ async function readSubmission(request) {
     if (!data || !Object.hasOwn(questions, data.role) || typeof data.id !== 'string' ||
       !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(data.id) ||
       !Array.isArray(data.answers) || typeof data.comment !== 'string' || data.comment.length > 1000) return null;
-    const lastName = readName(data.participant?.lastName);
-    const firstName = readName(data.participant?.firstName);
-    const patronymic = readName(data.participant?.patronymic);
-    if (!lastName || !firstName || !patronymic) return null;
     const items = questions[data.role].flatMap(([section, ...titles]) => titles.map(question => ({section, question})));
     if (data.answers.length !== items.length ||
       !data.answers.every(value => Number.isInteger(value) && value >= 0 && value < labels.length)) return null;
     return {
       id: data.id, role: data.role, submittedAt: new Date().toISOString(),
-      participant: {lastName, firstName, patronymic},
       answers: items.map((item, index) => {
         const value = data.answers[index];
         return {...item, score: value === 5 ? null : value + 1, answer: labels[value]};
@@ -48,16 +102,14 @@ async function readSubmission(request) {
 async function save(record, token) {
   const signal = AbortSignal.timeout(18000);
   const headers = {Authorization: 'OAuth ' + token};
-  const query = new URLSearchParams({path:'app:/'+record.role+'-'+record.id+'.json', overwrite:'true'});
+  const query = new URLSearchParams({path:'app:/'+record.role+'-'+surveyNumber(record.id)+'.docx', overwrite:'true'});
   const link = await fetch(api + '/upload?' + query, {headers, signal, redirect:'error'});
   if (!link.ok) return false;
   const {href} = await link.json();
-  const url = new URL(href);
-  if (url.protocol !== 'https:' || !['yandex.net','yandex.ru'].some(domain =>
-    url.hostname === domain || url.hostname.endsWith('.' + domain))) return false;
+  const url = diskUrl(href);
   const uploaded = await fetch(url, {
-    method:'PUT', headers:{'Content-Type':'application/json; charset=utf-8'},
-    body: JSON.stringify(record, null, 2), signal, redirect:'error'
+    method:'PUT', headers:{'Content-Type':docxType},
+    body:surveyDocument(record), signal, redirect:'error'
   });
   return uploaded.status === 201 || uploaded.status === 200 || uploaded.status === 204;
 }
@@ -67,8 +119,9 @@ export default {
     const url = new URL(request.url);
     const token = env.YANDEX_DISK_TOKEN?.trim();
     if (request.method === 'GET' && url.pathname === '/api/status') return json({configured:Boolean(token)});
+    if (request.method === 'GET' && url.pathname === '/api/report') return report(request, token, env.REPORT_ACCESS_KEY?.trim());
     if (request.method !== 'POST' || url.pathname !== '/api/responses') return json({code:'not_found'}, 404);
-    if (request.headers.get('Origin') && request.headers.get('Origin') !== url.origin) return json({code:'forbidden'}, 403);
+    if (request.headers.get('Sec-Fetch-Site') === 'cross-site') return json({code:'forbidden'}, 403);
     if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '')) return json({code:'invalid'}, 415);
     if (!token) return json({code:'not_configured'}, 503);
     const record = await readSubmission(request);
@@ -79,3 +132,5 @@ export default {
     return json({code:'storage_unavailable'}, 502);
   }
 };
+import {docxType, readSurveyDocument, surveyDocument, surveyNumber} from './docx.mjs';
+

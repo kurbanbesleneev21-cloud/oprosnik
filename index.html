@@ -20,14 +20,13 @@ fieldset{border:0;padding:0;margin:20px 0;min-width:0}legend{font-weight:750;fon
 @media(max-width:680px){.hero{grid-template-columns:1fr;min-height:0;gap:20px}.emblem{grid-row:1;width:min(42vw,156px);justify-self:start;margin-left:-6px}.hero h1{margin-top:8px}.roles,.opts{grid-template-columns:1fr}.bar small{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .college-info{display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(20px,4vw,48px);background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(21px,3.8vw,34px);margin-top:24px}.college-intro h2{margin-top:0}.college-intro p,.college-details dd{color:#495483}.college-info a{color:var(--blue);text-underline-offset:.18em;overflow-wrap:anywhere}.source-link{display:inline-block;font-weight:700}.college-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0}.college-details dt{font-weight:750;margin-bottom:3px}.college-details dd{margin:0}@media(max-width:850px){.college-info{grid-template-columns:1fr}}@media(max-width:490px){.college-details{grid-template-columns:1fr}}
-.identity-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}.identity-fields label{font-weight:700}.identity-fields input{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #828ebc;border-radius:10px;color:inherit;font:inherit}.identity-fields input:focus-visible{outline:3px solid #287bd3;outline-offset:3px}@media(max-width:680px){.identity-fields{grid-template-columns:1fr}}
 </style></head>
-<body><header><div class="wrap bar"><a class="brand" href="/"><img src="logo.jpg" alt="" width="44" height="44"><span>ДСК ОПРОС</span></a><small>Колледж ДСК</small></div></header>
+<body><style>footer a{color:inherit;text-underline-offset:.2em}</style><header><div class="wrap bar"><a class="brand" href="/"><img src="logo.jpg" alt="" width="44" height="44"><span>ДСК ОПРОС</span></a><small>Колледж ДСК</small></div></header>
 <main class="wrap"><div id="home">
 <section class="hero"><div class="hero-copy"><div class="eyebrow">Внутренняя оценка качества образования</div><h1>ДСК ОПРОС</h1><p>Оцените занятия, практику и условия в колледже. Выберите анкету, которая подходит вам.</p></div><div class="emblem"><img src="logo.jpg" alt="Эмблема Дорожно-строительного колледжа" width="150" height="150"></div></section>
 <div class="roles"><section class="card"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m2 9 10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5m4-2v7"/></svg></span><h2>Студентам</h2><p>Условия обучения, содержание дисциплин, организация занятий и качество практики.</p><button class="primary" data-role="students">Начать анкету студента</button></section>
 <section class="card"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-5 0h10M7 12l3-3 3 2 4-4"/></svg></span><h2>Преподавателям</h2><p>Условия работы, учебная нагрузка, методическая поддержка и организация практики.</p><button class="primary" data-role="teachers">Начать анкету преподавателя</button></section></div>
-<p class="note">Перед началом укажите ФИО. В каждой анкете 15 вопросов и поле для пожеланий.</p><p id="availability" class="note" role="status"></p>
+<p class="note">В каждой анкете 15 вопросов и необязательное поле для пожеланий.</p><p id="availability" class="note" role="status"></p>
 <section class="college-info" aria-labelledby="college-title">
   <div class="college-intro">
     <h2 id="college-title">О колледже</h2>
@@ -42,33 +41,18 @@ fieldset{border:0;padding:0;margin:20px 0;min-width:0}legend{font-weight:750;fon
   </dl>
 </section>
 </div>
-<section id="identity" class="sheet" hidden>
-  <button type="button" class="secondary" id="identityBack">К выбору анкеты</button>
-  <h2 id="identityTitle" tabindex="-1">ФИО участника</h2>
-  <p class="muted" id="identityHint">ФИО сохраняется вместе с ответами. Колледж использует эти данные для учёта анкет и может передать их проверяющей организации.</p>
-  <form id="identityForm" aria-describedby="identityHint">
-    <div class="identity-fields">
-      <label>Фамилия<input name="lastName" autocomplete="family-name" maxlength="80" required></label>
-      <label>Имя<input name="firstName" autocomplete="given-name" maxlength="80" required></label>
-      <label>Отчество<input name="patronymic" autocomplete="additional-name" maxlength="80" required></label>
-    </div>
-    <button class="primary" type="submit">Перейти к вопросам</button>
-  </form>
-</section>
-<section id="survey" class="sheet" hidden><button type="button" class="secondary" id="homeButton">К данным участника</button><div class="step"><span id="roleLabel"></span><span id="counter"></span></div><progress id="progress" max="16" value="0" aria-label="Ход заполнения"></progress><h2 id="sectionTitle" tabindex="-1"></h2>
+<section id="survey" class="sheet" hidden><button type="button" class="secondary" id="homeButton">К выбору анкеты</button><div class="step"><span id="roleLabel"></span><span id="counter"></span></div><progress id="progress" max="16" value="0" aria-label="Ход заполнения"></progress><h2 id="sectionTitle" tabindex="-1"></h2>
 <form id="surveyForm"><div id="question"></div><p id="error" class="error" role="alert" hidden></p><div class="actions"><button type="button" class="secondary" id="prev">Назад</button><button type="submit" class="primary" id="next">Далее</button></div></form></section>
 <section id="done" class="sheet" hidden><h2 tabindex="-1">Спасибо за участие!</h2><p class="success">Ваши ответы сохранены на Яндекс Диске колледжа.</p><button type="button" class="secondary" id="doneButton">На главную</button></section>
-</main><footer class="wrap">Колледж ДСК · Оценка качества образования</footer>
+</main><footer class="wrap">Колледж ДСК · Оценка качества образования · <a href="/report.html">Отчёт</a></footer>
 <script>
 const questions = {"students":[["Условия обучения","Насколько вы довольны состоянием учебных кабинетов и лабораторий?","Хватает ли оборудования и материалов для практических занятий?","Насколько доступны учебники и электронные ресурсы?","Устраивают ли вас условия для самостоятельной работы в колледже?"],["Содержание и организация","Насколько понятно, чему вы должны научиться по своей специальности?","Насколько дисциплины и модули полезны для будущей работы?","Удобно ли составлено расписание занятий?","Насколько равномерно распределена учебная нагрузка?","Своевременно ли вы узнаёте об изменениях в расписании и требованиях?"],["Качество занятий и практики","Насколько понятно преподаватели объясняют материал?","Насколько вам понятны критерии оценивания?","Помогает ли обратная связь улучшать результаты?","Насколько хорошо организована учебная практика?","Насколько задания на производственной практике связаны с вашей специальностью?","Насколько вы довольны качеством обучения в колледже в целом?"]],"teachers":[["Условия работы","Насколько вас устраивает состояние учебных кабинетов и лабораторий?","Достаточно ли оборудования для выполнения образовательной программы?","Насколько доступны учебные и методические материалы?","Насколько удобно пользоваться цифровыми сервисами колледжа?"],["Организация обучения","Насколько удобно составлено расписание занятий?","Насколько равномерно распределена ваша учебная нагрузка?","Насколько своевременно вы получаете информацию об изменениях?","Насколько удобно планировать работу по дисциплинам и модулям?","Насколько слаженно преподаватели взаимодействуют при реализации программы?"],["Поддержка и практика","Насколько доступна методическая помощь при подготовке занятий?","Насколько вас устраивают возможности повышения квалификации?","Насколько понятен порядок оценки результатов обучения?","Насколько хорошо организована учебная практика?","Насколько хорошо колледж взаимодействует с организациями, где проходит производственная практика?","Насколько вы довольны условиями и организацией обучения в целом?"]]};
 const labels = ['Совсем не устраивает','Скорее не устраивает','Устраивает частично','Скорее устраивает','Полностью устраивает','Не могу оценить'];
 const get = id => document.getElementById(id);
 const drafts = {};
-const nameFields = ['lastName', 'firstName', 'patronymic'];
 let role, index, draft, pages;
 function home() {
-  get('identityForm').reset();
-  get('identity').hidden = get('survey').hidden = get('done').hidden = true;
+  get('survey').hidden = get('done').hidden = true;
   get('home').hidden = false;
   document.querySelector('[data-role="' + role + '"]')?.focus();
 }
@@ -122,43 +106,14 @@ function render() {
 document.querySelectorAll('[data-role]').forEach(button => button.addEventListener('click', () => {
   role = button.dataset.role;
   pages = questions[role].flatMap(([section, ...items]) => items.map(question => ({section, question})));
-  draft = drafts[role] ??= {participant: {}, answers: [], comment: '', id: crypto.randomUUID(), index: 0};
+  draft = drafts[role] ??= {answers: [], comment: '', id: crypto.randomUUID(), index: 0};
   index = draft.index;
   get('roleLabel').textContent = role === 'students' ? 'Анкета студента' : 'Анкета преподавателя';
-  showIdentity();
-}));
-const identityForm = get('identityForm');
-function showIdentity() {
-  for (const field of nameFields) {
-    const input = identityForm.elements.namedItem(field);
-    input.value = draft.participant[field] ?? '';
-    input.setCustomValidity('');
-  }
-  get('home').hidden = get('survey').hidden = true;
-  get('identity').hidden = false;
-  get('identityTitle').focus();
-}
-identityForm.oninput = event => event.target.setCustomValidity('');
-identityForm.onsubmit = event => {
-  event.preventDefault();
-  const participant = {};
-  for (const field of nameFields) {
-    const input = identityForm.elements.namedItem(field);
-    const value = input.value.trim().replace(/ +/g, ' ');
-    if (!/^\p{L}[\p{L}\p{M} .’'\-]*$/u.test(value)) {
-      input.setCustomValidity('Введите имя, фамилию или отчество буквами.');
-      input.reportValidity();
-      return;
-    }
-    participant[field] = value;
-  }
-  draft.participant = participant;
-  get('identity').hidden = true;
+  get('home').hidden = true;
   get('survey').hidden = false;
   render();
-};
-get('identityBack').onclick = get('doneButton').onclick = home;
-get('homeButton').onclick = showIdentity;
+}));
+get('homeButton').onclick = get('doneButton').onclick = home;
 get('prev').onclick = () => { draft.index = --index; render(); };
 get('surveyForm').onsubmit = async event => {
   event.preventDefault();
@@ -172,10 +127,11 @@ get('surveyForm').onsubmit = async event => {
   let message = 'Не удалось сохранить ответы. Попробуйте отправить их ещё раз.';
   try {
     const res = await fetch('/api/responses', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({role,id:draft.id,participant:draft.participant,answers:draft.answers,comment:draft.comment}),
+      body: JSON.stringify({role,id:draft.id,answers:draft.answers,comment:draft.comment}),
       signal: AbortSignal.timeout(25000)});
     const result = await res.json();
     if (result.code === 'not_configured') message = 'Хранилище колледжа пока не подключено. Ответы остались в открытой анкете.';
+    if (result.code === 'invalid') message = 'Проверьте ответы на все вопросы и попробуйте снова.';
     if (!res.ok || result.saved !== true) throw new Error();
     delete drafts[role];
     get('survey').hidden = true; get('done').hidden = false;

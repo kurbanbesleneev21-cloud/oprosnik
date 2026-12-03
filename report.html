@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Отчёт · ДСК ОПРОС</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;background:#f2f5ff;color:#172263}*{box-sizing:border-box}main{width:min(920px,calc(100% - 32px));margin:28px auto 50px}a{color:#2029b0}section,form{padding:clamp(16px,4vw,27px);background:#fff;border:1px solid #dce1f6;border-radius:20px;margin-block:16px}h1{font-size:clamp(2rem,6vw,3rem);margin-block:15px}h2{margin-top:0}label{font-weight:700}input,button,select{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid #7280aa}button{background:#2029b0;color:white;cursor:pointer}button:disabled{opacity:.6;cursor:wait}input{width:min(100%,290px)}:focus-visible{outline:3px solid #287bd3;outline-offset:3px}.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:0;list-style:none}.counts li{padding:12px;background:#eef1ff;border-radius:10px}.counts strong{display:block;font-size:1.55rem}figure{margin:20px 0 0}.bars{list-style:none;padding:0;display:grid;gap:12px}.barhead{display:flex;justify-content:space-between;gap:8px}.track{height:10px;background:#e7ebfe;border-radius:20px;overflow:hidden}.track span{display:block;height:100%;background:#303fc4;border-radius:20px}.bars li:last-child .track span{background:#66738e}details{margin-top:8px;border:1px solid #dce1f6;border-radius:10px;padding:10px 12px}summary{cursor:pointer;font-weight:700;overflow-wrap:anywhere}li+li{margin-top:4px}small,.hint{color:#455680}.error{color:#8e2035}ol{padding-left:22px}dd{margin:0 0 10px}.comment{white-space:pre-wrap;overflow-wrap:anywhere}[hidden]{display:none}
+</style>
+</head>
+<body><main>
+<a href="/">К анкетам ДСК</a>
+<h1>Результаты опроса</h1>
+<form id="access">
+  <label for="key">Код доступа к отчёту</label>
+  <div class="controls"><input id="key" type="password" maxlength="160" required><button>Загрузить отчёт</button></div>
+</form>
+<p id="status" role="status"></p>
+<div id="results" hidden>
+  <section aria-labelledby="count-title">
+    <h2 id="count-title">Заполненные анкеты</h2>
+    <ul class="counts"><li><strong id="total"></strong>Всего</li><li><strong id="students"></strong>Студенты</li><li><strong id="teachers"></strong>Преподаватели</li></ul>
+    <p class="hint">Подсчёт ведётся по отправленным анкетам. Участник может заполнить анкету несколько раз.</p>
+  </section>
+  <section aria-labelledby="rating-title">
+    <h2 id="rating-title">Распределение ответов</h2>
+    <label for="role">Показать</label>
+    <select id="role"><option value="">Все анкеты</option><option value="students">Студенты</option><option value="teachers">Преподаватели</option></select>
+    <figure><figcaption id="denominator"></figcaption><ul class="bars" id="chart"></ul></figure>
+  </section>
+  <section aria-labelledby="answers-title"><h2 id="answers-title">Ответы участников</h2><div id="responses"></div></section>
+</div>
+</main>
+<script>
+const categories = ['Совсем не устраивает','Скорее не устраивает','Устраивает частично','Скорее устраивает','Полностью устраивает','Не могу оценить'];
+const roleLabels = {students:'Студент',teachers:'Преподаватель'};
+const get = id => document.getElementById(id);
+const make = (name, value) => {
+  const element = document.createElement(name);
+  if (value !== undefined) element.textContent = value;
+  return element;
+};
+const formatPercent = new Intl.NumberFormat('ru-RU', {style:'percent',maximumFractionDigits:1});
+const formatDate = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'});
+let records = [];
+
+function render() {
+  const selected = get('role').value;
+  const visible = selected ? records.filter(record => record.role === selected) : records;
+  const counts = Array(6).fill(0);
+  for (const record of visible) {
+    for (const {score} of record.answers) {
+      if (score === null) counts[5]++;
+      else if (Number.isInteger(score) && score >= 1 && score <= 5) counts[score - 1]++;
+    }
+  }
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  get('denominator').textContent = total ? 'Доли от всех ответов на вопросы: ' + total : 'Ответов пока нет.';
+  get('chart').replaceChildren(...(total ? categories.map((label, index) => {
+    const share = counts[index] / total;
+    const row = make('li');
+    const text = make('div'); text.className = 'barhead';
+    text.append(make('span', label), make('strong', formatPercent.format(share) + ' (' + counts[index] + ')'));
+    const track = make('div'); track.className = 'track'; track.setAttribute('aria-hidden', 'true');
+    const bar = make('span'); bar.style.width = (share * 100) + '%';
+    track.append(bar); row.append(text, track);
+    return row;
+  }) : []));
+  get('responses').replaceChildren(...(visible.length ? visible.map((record, index) => {
+    const details = make('details');
+    const date = new Date(record.submittedAt);
+    const dateLabel = Number.isFinite(date.getTime()) ? ' · ' + formatDate.format(date) + ' МСК' : '';
+    details.append(make('summary', 'Анкета № ' + (record.number ?? index + 1) + ' · ' + roleLabels[record.role] + dateLabel));
+    const list = make('ol');
+    for (const entry of record.answers) {
+      const item = make('li');
+      item.append(make('strong', entry.question), make('br'), make('span', entry.answer));
+      list.append(item);
+    }
+    details.append(list);
+    if (record.comment) {
+      const comment = make('p', record.comment);
+      comment.className = 'comment';
+      details.append(make('strong', 'Пожелания'), comment);
+    }
+    return details;
+  }) : [make('p', 'Заполненных анкет пока нет.')]));
+}
+
+get('role').onchange = render;
+get('access').onsubmit = async event => {
+  event.preventDefault();
+  const input = get('key');
+  const key = input.value.trim();
+  input.value = '';
+  const button = event.submitter;
+  const status = get('status');
+  get('results').hidden = true;
+  records = [];
+  get('responses').replaceChildren();
+  button.disabled = true;
+  status.className = '';
+  status.textContent = 'Загружаем анкеты…';
+  let message = 'Не удалось прочитать папку Яндекс Диска. Попробуйте ещё раз.';
+  try {
+    let offset = 0, skipped = 0;
+    const loaded = [];
+    do {
+      const response = await fetch('/api/report?offset=' + offset, {
+        headers:{Authorization:'Bearer ' + key}, cache:'no-store', signal:AbortSignal.timeout(24000)
+      });
+      if (response.status === 401) message = 'Код доступа неверный.';
+      if (!response.ok) throw new Error();
+      const batch = await response.json();
+      loaded.push(...batch.entries);
+      skipped += batch.skipped;
+      offset = batch.nextOffset;
+      status.textContent = 'Загружено анкет: ' + loaded.length;
+      if (offset !== null) await new Promise(resolve => setTimeout(resolve, 600));
+    } while (offset !== null);
+    records = loaded.sort((a,b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
+    get('total').textContent = records.length;
+    get('students').textContent = records.filter(record => record.role === 'students').length;
+    get('teachers').textContent = records.filter(record => record.role === 'teachers').length;
+    render();
+    get('results').hidden = false;
+    status.textContent = skipped ? 'Файлов с неизвестным форматом: ' + skipped : '';
+  } catch {
+    status.className = 'error';
+    status.textContent = message;
+  } finally { button.disabled = false; }
+};
+</script>
+</body>
+</html>
